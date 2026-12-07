@@ -16,7 +16,7 @@ const marck = Marck_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Сузір'я ✨",
+  title: "My lovely star",
   description: "Зоряне небо",
   robots: { index: false, follow: false },
   appleWebApp: {

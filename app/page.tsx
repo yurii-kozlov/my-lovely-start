@@ -108,8 +108,13 @@ export default function Home() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  const heart = useMemo(() => (w && h ? heartPoints(w, h) : []), [w, h]);
-  const heartBottomY = useMemo(() => (heart.length ? Math.max(...heart.map((p) => p.y)) : 0), [heart]);
+  // Finale layout: the text block is pinned to the bottom and measured; the heart fits the space above it.
+  const [finaleBlockH, setFinaleBlockH] = useState(0);
+  const heart = useMemo(() => {
+    if (!w || !h) return [];
+    const blockH = finaleBlockH || h * 0.48; // estimate until measured
+    return heartPoints(w, h, 28, h - blockH - 12);
+  }, [w, h, finaleBlockH]);
 
   const stars = payload?.stars ?? [];
   const inHeart = phase === "finale";
@@ -254,7 +259,7 @@ export default function Home() {
                 points={heart}
                 width={w}
                 height={h}
-                bottom={heartBottomY}
+                onMeasure={setFinaleBlockH}
                 finale={payload.finale}
                 instant={finaleInstant || reducedMotion}
                 canInstall={!standalone}

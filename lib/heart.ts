@@ -1,6 +1,10 @@
 export type Point = { x: number; y: number };
 
 const COUNT = 12;
+/** Room for a star's glow around each point, px. */
+const GLOW = 22;
+/** The heart never gets smaller than this (px tall), even on tiny screens. */
+const MIN_HEIGHT = 110;
 
 /** Raw heart curve points (math units, y grows downward). */
 function rawHeart(): Point[] {
@@ -14,11 +18,12 @@ function rawHeart(): Point[] {
 }
 
 /**
- * 12 heart points in px for a container w×h: ~70% of the width,
- * horizontally centered, vertically centered at ~38% of the height.
- * On short screens the heart is smaller and higher, to leave room for the finale text.
+ * 12 heart points in px, fitted into the free band [top, bottom] of a container of width w:
+ * at most ~70% of the width and ~42% of the full height, centered in the band.
+ * The band is what's left above the finale text, so the heart shrinks on short screens
+ * (Safari with toolbars, in-app browsers) instead of pushing the text off-screen.
  */
-export function heartPoints(w: number, h: number): Point[] {
+export function heartPoints(w: number, h: number, top: number, bottom: number): Point[] {
   const pts = rawHeart();
   const minX = Math.min(...pts.map((p) => p.x));
   const maxX = Math.max(...pts.map((p) => p.x));
@@ -26,22 +31,18 @@ export function heartPoints(w: number, h: number): Point[] {
   const maxY = Math.max(...pts.map((p) => p.y));
   const rawW = maxX - minX;
   const rawH = maxY - minY;
-  const compact = isCompact(h);
-  const scale = Math.min((w * 0.7) / rawW, (h * (compact ? 0.27 : 0.42)) / rawH);
+
+  const band = Math.max(MIN_HEIGHT, bottom - top - GLOW * 2);
+  const scale = Math.min((w * 0.7) / rawW, (h * 0.42) / rawH, band / rawH);
   const cx = w / 2;
-  const cy = h * (compact ? 0.25 : 0.38);
+  const cy = top + Math.max(MIN_HEIGHT, bottom - top) / 2;
   return pts.map((p) => ({
     x: cx + (p.x - (minX + rawW / 2)) * scale,
     y: cy + (p.y - (minY + rawH / 2)) * scale,
   }));
 }
 
-/** Short screens (iPhone SE, small Android) get a more compact finale layout. */
+/** Short screens (iPhone SE, small Android, in-app browsers) get a tighter finale layout. */
 export function isCompact(h: number): boolean {
-  return h < 720;
-}
-
-/** Bottom edge (px) of the heart for a given container, to place text below it. */
-export function heartBottom(w: number, h: number): number {
-  return Math.max(...heartPoints(w, h).map((p) => p.y));
+  return h < 760;
 }
