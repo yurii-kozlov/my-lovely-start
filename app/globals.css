@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0b1026;
+  --color-dusk: #1b1f4b;
+  --color-gold: #ffd98a;
+  --color-cream: #f5ebdd;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-script: var(--font-marck), var(--font-nunito), cursive;
+}
+
+html,
+body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  background: #0b1026;
+  color: #f5ebdd;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sky-bg {
+  background: linear-gradient(to bottom, #0b1026 0%, #1b1f4b 100%);
+}
+
+/* Slowly drifting nebula clouds (compositor-only transforms) */
+.nebula {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+.nebula-a {
+  width: 120vmax;
+  height: 80vmax;
+  left: -45vmax;
+  top: -20vmax;
+  background: radial-gradient(closest-side, rgba(124, 77, 186, 0.2), rgba(124, 77, 186, 0.06) 55%, transparent);
+  animation: nebula-a 70s ease-in-out infinite alternate;
+}
+.nebula-b {
+  width: 110vmax;
+  height: 90vmax;
+  right: -50vmax;
+  bottom: -35vmax;
+  background: radial-gradient(closest-side, rgba(56, 92, 190, 0.18), rgba(214, 120, 160, 0.05) 60%, transparent);
+  animation: nebula-b 85s ease-in-out infinite alternate;
+}
+@keyframes nebula-a {
+  from { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  to { transform: translate3d(12vmax, 10vmax, 0) scale(1.15) rotate(12deg); }
+}
+@keyframes nebula-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05) rotate(0deg); }
+  to { transform: translate3d(-10vmax, -14vmax, 0) scale(0.95) rotate(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nebula { animation: none; }
+}
+
+.pt-safe {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.pb-safe {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid rgba(255, 217, 138, 0.6);
+  outline-offset: 2px;
+}
